@@ -1,12 +1,12 @@
-# video-spec
+# vspec
 
-`video-spec` is a descriptive (as opposed to imperative) YAML specification to deterministically describe a video output.
+`vspec` is a descriptive (as opposed to imperative) YAML specification to deterministically describe a video output.
 
-The latest spec lives in [spec/video-spec.v1.md](./spec/video-spec.v1.md).
+The latest spec lives in [spec/vspec.v1.md](./spec/vspec.v1.md).
 
-`videolib` is an official Go implementation of `video-spec` capable of translating a `video-spec` to FFmpeg commands. 
+`videolib` is an official Go implementation of `vspec` capable of translating a `vspec` to FFmpeg commands. 
 
-`videocli` is a CLI powered by `videolib` to easily render or play a `video-spec` file from the commandline.
+`vspec` is a CLI powered by `videolib` to easily render or play a `vspec` file from the commandline.
 
 ## Example Spec
 
@@ -54,43 +54,43 @@ Download the development assets from the repository root:
 Run the CLI from this repository:
 
 ```sh
-go run ./cmd/videocli --help
+go run ./cmd/vspec --help
 ```
 
 Validate a spec:
 
 ```sh
-go run ./cmd/videocli validate sample.vspec
+go run ./cmd/vspec validate sample.vspec
 ```
 
 Print a runnable FFmpeg command:
 
 ```sh
-go run ./cmd/videocli compile sample.vspec -o out.mp4
+go run ./cmd/vspec compile sample.vspec -o out.mp4
 ```
 
 Print the command as JSON argv instead of a shell string:
 
 ```sh
-go run ./cmd/videocli compile sample.vspec -o out.mp4 --format json
+go run ./cmd/vspec compile sample.vspec -o out.mp4 --format json
 ```
 
 Render directly with FFmpeg:
 
 ```sh
-go run ./cmd/videocli render sample.vspec -o out.mp4
+go run ./cmd/vspec render sample.vspec -o out.mp4
 ```
 
 Render and play with `ffplay`:
 
 ```sh
-go run ./cmd/videocli play sample.vspec
+go run ./cmd/vspec play sample.vspec
 ```
 
 Read from stdin by omitting the file or using `-`:
 
 ```sh
-go run ./cmd/videocli validate -
+go run ./cmd/vspec validate -
 ```
 
 `render` and `play` probe assets with `ffprobe` by default. `compile` does not
@@ -98,7 +98,7 @@ probe by default, but you can enable probing when durations or audio stream
 presence need to come from real media files:
 
 ```sh
-go run ./cmd/videocli compile sample.vspec -o out.mp4 --probe
+go run ./cmd/vspec compile sample.vspec -o out.mp4 --probe
 ```
 
 Useful flags:
@@ -114,7 +114,7 @@ Useful flags:
 Import the root package. The package name is `videolib`.
 
 ```go
-import videolib "github.com/gldraphael/video-spec"
+import videolib "github.com/gldraphael/vspec"
 ```
 
 Decode and validate a spec:
@@ -126,7 +126,7 @@ import (
 	"fmt"
 	"os"
 
-	videolib "github.com/gldraphael/video-spec"
+	videolib "github.com/gldraphael/vspec"
 )
 
 func main() {
@@ -168,7 +168,7 @@ import (
 	"fmt"
 	"os"
 
-	videolib "github.com/gldraphael/video-spec"
+	videolib "github.com/gldraphael/vspec"
 )
 
 func main() {
@@ -215,5 +215,5 @@ err := videolib.Run(context.Background(), plan.Command, videolib.RunOptions{
 `videolib` stores commands as a binary path plus `[]string` arguments. This is
 safer than building one shell string because FFmpeg filter escaping and shell
 escaping are separate concerns. Use `videolib.ShellCommand` or
-`videocli compile --format shell` when you want a display string to inspect or
+`vspec compile --format shell` when you want a display string to inspect or
 copy into a terminal.

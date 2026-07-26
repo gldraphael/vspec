@@ -1,4 +1,4 @@
-module github.com/gldraphael/video-spec
+module github.com/gldraphael/vspec
 
 go 1.26.2
 

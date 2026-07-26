@@ -12,7 +12,7 @@ import (
 
 import _ "embed"
 
-//go:embed spec/video-spec.v1.schema.yaml
+//go:embed spec/vspec.v1.schema.yaml
 var schemaYAML []byte
 
 var (
@@ -58,11 +58,11 @@ func getCompiledSchema() (*jsonschema.Schema, error) {
 		}
 		compiler := jsonschema.NewCompiler()
 		compiler.DefaultDraft(jsonschema.Draft2020)
-		if err := compiler.AddResource("video-spec.v1.schema.yaml", doc); err != nil {
+		if err := compiler.AddResource("vspec.v1.schema.yaml", doc); err != nil {
 			compiledSchemaErr = err
 			return
 		}
-		compiledSchema, compiledSchemaErr = compiler.Compile("video-spec.v1.schema.yaml")
+		compiledSchema, compiledSchemaErr = compiler.Compile("vspec.v1.schema.yaml")
 	})
 	return compiledSchema, compiledSchemaErr
 }

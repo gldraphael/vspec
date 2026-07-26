@@ -7,7 +7,7 @@ import (
 	"io"
 	"os"
 
-	videolib "github.com/gldraphael/video-spec"
+	videolib "github.com/gldraphael/vspec"
 	"github.com/spf13/cobra"
 )
 
@@ -32,8 +32,8 @@ type globalFlags struct {
 func newRootCommand() *cobra.Command {
 	flags := &globalFlags{}
 	root := &cobra.Command{
-		Use:   "videocli",
-		Short: "Compile and render video-spec YAML files",
+		Use:   "vspec",
+		Short: "Compile and render vspec YAML files",
 	}
 
 	root.AddCommand(newValidateCommand(flags))
@@ -46,7 +46,7 @@ func newRootCommand() *cobra.Command {
 func newValidateCommand(flags *globalFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "validate [file]",
-		Short: "Validate a video-spec document",
+		Short: "Validate a vspec document",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			spec, diags, err := readSpec(args)
@@ -74,7 +74,7 @@ func newValidateCommand(flags *globalFlags) *cobra.Command {
 func newCompileCommand(flags *globalFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "compile [file]",
-		Short: "Print an FFmpeg command for a video-spec document",
+		Short: "Print an FFmpeg command for a vspec document",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			spec, diags, err := readSpec(args)
@@ -123,7 +123,7 @@ func newCompileCommand(flags *globalFlags) *cobra.Command {
 func newRenderCommand(flags *globalFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "render [file]",
-		Short: "Render a video-spec document with FFmpeg",
+		Short: "Render a vspec document with FFmpeg",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if flags.output == "" && !flags.stdout {
@@ -172,7 +172,7 @@ func newRenderCommand(flags *globalFlags) *cobra.Command {
 func newPlayCommand(flags *globalFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "play [file]",
-		Short: "Render a video-spec document to ffplay",
+		Short: "Render a vspec document to ffplay",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			spec, diags, err := readSpec(args)

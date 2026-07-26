@@ -4,7 +4,7 @@ import "time"
 
 const Version = "1.0"
 
-// Spec is the root video-spec v1 document.
+// Spec is the root vspec v1 document.
 type Spec struct {
 	Schema      string                    `json:"$schema,omitempty" yaml:"$schema"`
 	Version     string                    `json:"version" yaml:"version"`

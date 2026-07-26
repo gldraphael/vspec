@@ -2,10 +2,10 @@
 
 This repository should be implemented as two Go deliverables:
 
-- `videolib`: a deterministic compiler from `video-spec` YAML to an executable FFmpeg render plan.
-- `videocli`: a thin command-line wrapper around `videolib`.
+- `videolib`: a deterministic compiler from `vspec` YAML to an executable FFmpeg render plan.
+- `vspec`: a thin command-line wrapper around `videolib`.
 
-The important design choice is to treat `video-spec` as data that is parsed,
+The important design choice is to treat `vspec` as data that is parsed,
 validated, normalized, and compiled. Avoid modeling it as a set of imperative
 FFmpeg snippets. FFmpeg command generation should be the last step, after the
 spec has been converted into a validated internal render plan.
@@ -17,7 +17,7 @@ spec has been converted into a validated internal render plan.
 - Strong diagnostics: parse, schema, reference, timeline, and FFmpeg planning
   errors should include a field path and, where possible, YAML line and column.
 - Library-first design: every useful operation is available from `videolib`;
-  `videocli` only handles files, flags, process execution, and terminal output.
+  `vspec` only handles files, flags, process execution, and terminal output.
 - Shell-safe commands: the library returns `[]string` arguments, not a command
   string that must be evaluated by a shell.
 - No media C bindings in v1: use the `ffmpeg` and `ffprobe` binaries through
@@ -26,15 +26,15 @@ spec has been converted into a validated internal render plan.
 ## Layout
 
 Use the repository root as `package videolib`. A Go package name does not need
-to match the module path, so the module can remain named after `video-spec`
+to match the module path, so the module can remain named after `vspec`
 while consumers import it with package name `videolib`.
 
 ```text
 .
 +-- go.mod
 +-- spec/
-|   +-- video-spec.v1.md
-|   +-- video-spec.v1.schema.yaml
+|   +-- vspec.v1.md
+|   +-- vspec.v1.schema.yaml
 +-- types.go                 # public Spec, Asset, Scene, Effect, Output types
 +-- decode.go                # YAML loading and source position collection
 +-- validate.go              # schema and semantic validation entry points
@@ -49,12 +49,12 @@ while consumers import it with package name `videolib`.
 |   +-- shellquote/          # small shell display helper, if needed
 |   +-- cli/                 # Cobra command construction
 +-- cmd/
-    +-- videocli/
+    +-- vspec/
         +-- main.go
 ```
 
-Keeping `videolib` at the root lets it embed `spec/video-spec.v1.schema.yaml`
-directly with `embed`. `cmd/videocli` should import only the public `videolib`
+Keeping `videolib` at the root lets it embed `spec/vspec.v1.schema.yaml`
+directly with `embed`. `cmd/vspec` should import only the public `videolib`
 API. If the CLI needs functionality not exposed by `videolib`, that usually
 means the library API is incomplete.
 
@@ -66,7 +66,7 @@ Use a small dependency set:
   retain line and column information. This is the maintained YAML v3 import path.
 - JSON Schema: `github.com/santhosh-tekuri/jsonschema/v6`. The schema declares
   draft 2020-12, and this library exposes an explicit `Draft2020` setting.
-- CLI: `github.com/spf13/cobra`. `videocli` will likely grow beyond one or two
+- CLI: `github.com/spf13/cobra`. `vspec` will likely grow beyond one or two
   flags, and Cobra gives subcommands, help, completions, and flag validation.
 - Testing diffs: `github.com/google/go-cmp/cmp` for golden render-plan and argv
   comparisons.
@@ -78,7 +78,7 @@ and wrapper libraries tend to obscure labels, escaping, stream maps, and exact
 argument order. Build a small typed FFmpeg argument and filtergraph compiler
 inside `internal/ffmpeg` instead.
 
-Do not add Viper initially. `videocli` should be controlled by explicit flags
+Do not add Viper initially. `vspec` should be controlled by explicit flags
 and environment variables only where they are truly needed, such as overriding
 `FFMPEG` or `FFPROBE` paths.
 
@@ -289,13 +289,13 @@ conditions.
 
 ## CLI Shape
 
-`videocli` should be a wrapper around the public API:
+`vspec` should be a wrapper around the public API:
 
 ```text
-videocli validate [file]
-videocli compile  [file] --timeline main --format shell|json
-videocli render   [file] -o out.mp4
-videocli play     [file]
+vspec validate [file]
+vspec compile  [file] --timeline main --format shell|json
+vspec render   [file] -o out.mp4
+vspec play     [file]
 ```
 
 Use `-` or omitted file to read from stdin. `render` should execute FFmpeg
@@ -305,15 +305,15 @@ The README's pipe-oriented examples should be interpreted carefully: piping a
 generated command into `ffmpeg` is not a reliable process interface. Prefer:
 
 ```sh
-cat sample.vspec | videocli render -o out.mp4
-cat sample.vspec | videocli play
-cat sample.vspec | videocli compile --format shell
+cat sample.vspec | vspec render -o out.mp4
+cat sample.vspec | vspec play
+cat sample.vspec | vspec compile --format shell
 ```
 
 If stdout rendering is desired, make it explicit:
 
 ```sh
-cat sample.vspec | videocli render --stdout --container matroska | ffplay -
+cat sample.vspec | vspec render --stdout --container matroska | ffplay -
 ```
 
 ## Testing Strategy
@@ -328,7 +328,7 @@ Use layered tests:
 - Golden tests for normalized plans and FFmpeg argv/filtergraphs.
 - CLI tests that run commands with fake `videolib` or fake FFmpeg paths.
 - Integration tests gated behind an environment variable such as
-  `VIDEOSPEC_FFMPEG_TESTS=1`; generate tiny local assets and verify FFmpeg can
+  `VSPEC_FFMPEG_TESTS=1`; generate tiny local assets and verify FFmpeg can
   produce an output file.
 
 Keep most tests independent of installed FFmpeg. The planner and filtergraph
@@ -346,7 +346,7 @@ compiler should be testable with a fake `ProbeProvider`.
 8. Add fade, overlay, text, and volume effects.
 9. Add timeline transitions, `xfade`, and `acrossfade`.
 10. Add `audioTracks` mixing.
-11. Add `videocli validate`, `compile`, `render`, and `play`.
+11. Add `vspec validate`, `compile`, `render`, and `play`.
 12. Add FFmpeg integration tests and golden example coverage.
 
 ## References

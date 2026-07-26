@@ -1,6 +1,6 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "video-spec.v1.schema.yaml"
-title: "video-spec v1"
+$id: "vspec.v1.schema.yaml"
+title: "vspec v1"
 description: "A descriptive YAML format for deterministic video generation."
 type: object
 additionalProperties: false

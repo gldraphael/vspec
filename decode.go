@@ -13,7 +13,7 @@ type DecodeOptions struct {
 	Filename string
 }
 
-// Decode reads a YAML video-spec document.
+// Decode reads a YAML vspec document.
 func Decode(r io.Reader, opts DecodeOptions) (*Spec, Diagnostics, error) {
 	data, err := io.ReadAll(r)
 	if err != nil {

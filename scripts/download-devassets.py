@@ -28,7 +28,7 @@ def relative_output_path(filename: str) -> Path:
 def download(url: str, output: Path) -> None:
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "video-spec-devasset-downloader/1.0"},
+        headers={"User-Agent": "vspec-devasset-downloader/1.0"},
     )
 
     with urllib.request.urlopen(request) as response:

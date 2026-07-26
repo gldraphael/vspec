@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// ParseDuration parses video-spec duration syntax.
+// ParseDuration parses vspec duration syntax.
 func ParseDuration(s string) (time.Duration, error) {
 	if s == "" {
 		return 0, fmt.Errorf("empty duration")

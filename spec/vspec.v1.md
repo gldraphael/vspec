@@ -1,13 +1,13 @@
-# video-spec v1
+# vspec v1
 
-`video-spec` is a descriptive YAML format for deterministic video generation. A renderer such as `videolib` reads the YAML document, resolves assets and timeline references, then produces a concrete render plan such as an FFmpeg command.
+`vspec` is a descriptive YAML format for deterministic video generation. A renderer such as `videolib` reads the YAML document, resolves assets and timeline references, then produces a concrete render plan such as an FFmpeg command.
 
-The companion schema is [`video-spec.v1.schema.yaml`](./video-spec.v1.schema.yaml). It is a YAML-serialized JSON Schema intended for editor support and basic validation.
+The companion schema is [`vspec.v1.schema.yaml`](./vspec.v1.schema.yaml). It is a YAML-serialized JSON Schema intended for editor support and basic validation.
 
 ## Minimal shape
 
 ```yaml
-$schema: ./video-spec.v1.schema.yaml
+$schema: ./vspec.v1.schema.yaml
 version: "1.0"
 assets:
   - label: vid
