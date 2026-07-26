@@ -1,171 +1,219 @@
 # video-spec
 
-`video-spec` is a descriptive (as opposed to imperative) YAML specification to deterministically describe a video output. See `./spec` for the actual spec.
+`video-spec` is a descriptive (as opposed to imperative) YAML specification to deterministically describe a video output.
+
+The latest spec lives in [spec/video-spec.v1.md](./spec/video-spec.v1.md).
 
 `videolib` is an official Go implementation of `video-spec` capable of translating a `video-spec` to FFmpeg commands. 
 
-`videocli` is a CLI powered by `videolib` to easily create or play a `video-spec` file on the commandline:
+`videocli` is a CLI powered by `videolib` to easily render or play a `video-spec` file from the commandline.
+
+## Example Spec
+
+```yaml
+version: "1.0"
+assets:
+  - label: vid
+    type: video
+    path: ./vid.mp4
+scenes:
+  - label: intro
+    type: video
+    asset: vid
+    from: "00:00:05"
+    to: "00:00:20"
+    effects:
+      - type: fadein
+        duration: 1s
+        applyToAudio: true
+      - type: fadeout
+        duration: 1s
+        applyToAudio: true
+output:
+  format: mp4
+  width: 1920
+  height: 1080
+  frameRate: 30
+```
+
+Check the [./samples](./samples/) folder for more.
+
+## Development Assets
+
+Development asset downloads are listed in
+[scripts/devassets.json](./scripts/devassets.json). These are used in the samples and are handy during development.
+
+Download the development assets from the repository root:
 
 ```sh
-# play a video-spec
-cat sample.vspec | videocli | ffplay
-
-# convert a video-spec file to an mp4 file
-cat sample.vspec | videocli -o out.mp4 | ffmpeg
+./scripts/download-devassets.py
 ```
 
-Together, these tools create a rich video generation ecosystem. Here's an example use-case:
+## CLI Usage
 
-1. In a web-app:
-   1. Users provide a list of video assets 
-   2. And then write a prompt to describe what they'd like to do with the input videos
-2. The web-app generates a `video-spec` using an LLM provider and sends the `video-spec` to a backend worker for processing
-3. The backend worker uses `videolib` to generate an ffmpeg command and creates a video
-4. The video is then sent to the web-app where the user can video the output
+Run the CLI from this repository:
 
-
-I've thought of a few examples I'll share below:
-
-```yaml
-# 1. Do nothing
-assets:
-  - label: vid
-    path:  ./vid.mp4
-scenes:
-  - label: s1
-    type: video
-    asset: vid
+```sh
+go run ./cmd/videocli --help
 ```
 
+Validate a spec:
 
-```yaml
-# 2. Trim
-assets:
-  - label: vid
-    path:  ./vid.mp4
-scenes:
-  - label: s1
-    type: video
-    asset: vid
-    from: "00:05:00"
-    to:   "00:15:03"
+```sh
+go run ./cmd/videocli validate sample.vspec
 ```
 
+Print a runnable FFmpeg command:
 
-```yaml
-# 3. Apply fade in and out
-assets:
-  - label: vid
-    path:  ./vid.mp4
-scenes:
-  - label: s1
-    type: video
-    asset: vid
-    from: "00:05:00"
-    to:   "00:15:03"
-    effects:
-      - type: fadein
-        color: black
-        duration: 5s
-        applyToAudio: true
-      - type: fadeout
-        color: black
-        duration: 0.5s
-        applyToAudio: false
+```sh
+go run ./cmd/videocli compile sample.vspec -o out.mp4
 ```
 
+Print the command as JSON argv instead of a shell string:
 
-```yaml
-# 4. Cross-fade
-assets:
-  - label: vid
-    path:  ./vid.mp4
-scenes:
-  - label: s1
-    type: video
-    asset: vid
-    from: "00:05:00"
-    to:   "00:15:00"
-    effects:
-      - type: crossfadeout
-        duration: 2s
-        applyToAudio: true
-  - label: xfade1
-    type: transition
-    effects:
-      - type: xfade
-        duration: 2s
-  - label: s2
-    type: video
-    asset: vid
-    from: "00:20:00"
-    to:   "00:25:00"
-    effects:
-      - type: crossfadein
-        duration: 2s
-        applyToAudio: true
+```sh
+go run ./cmd/videocli compile sample.vspec -o out.mp4 --format json
 ```
 
+Render directly with FFmpeg:
 
-```yaml
-# 4. Cross-fade example with an explicit timeline
-assets:
-  - label: vid
-    path:  ./vid.mp4
-scenes:
-  - label: s1
-    type: video
-    asset: vid
-    from: "00:05:00"
-    to:   "00:15:00"
-    effects:
-      - type: crossfadeout
-        duration: 2s
-        applyToAudio: true
-  - label: xfade1
-    type: transition
-    effects:
-      - type: xfade
-        duration: 2s
-  - label: s2
-    type: video
-    asset: vid
-    from: "00:20:00"
-    to:   "00:25:00"
-    effects:
-      - type: crossfadein
-        duration: 2s
-        applyToAudio: true
-transitions:
-  xfade1:
-    type: xfade
-    duration: 2s
-timeline:
-  main: #arbitraty timeline name
-    - scene: s1
-    - transition: xfade1
+```sh
+go run ./cmd/videocli render sample.vspec -o out.mp4
 ```
 
+Render and play with `ffplay`:
 
-```yaml
-# 5. Image with audio
-assets:
-  - label: vid
-    type:  image
-    path:  ./vid.mp4
-  - label: aud
-    type:  audio
-scenes:
-  - label: s1
-    type: image
-    duration: 1m5s
-    effects:
-      - type: fadein
-        color: black
-        duration: 5s
-        applyToAudio: true
-      - type: fadeout
-        color: black
-        duration: 0.5s
-        applyToAudio: false
+```sh
+go run ./cmd/videocli play sample.vspec
 ```
+
+Read from stdin by omitting the file or using `-`:
+
+```sh
+go run ./cmd/videocli validate -
+```
+
+`render` and `play` probe assets with `ffprobe` by default. `compile` does not
+probe by default, but you can enable probing when durations or audio stream
+presence need to come from real media files:
+
+```sh
+go run ./cmd/videocli compile sample.vspec -o out.mp4 --probe
+```
+
+Useful flags:
+
+- `--timeline main`: choose a named timeline.
+- `--ffmpeg /path/to/ffmpeg`: use a specific FFmpeg binary.
+- `--ffprobe /path/to/ffprobe`: use a specific ffprobe binary.
+- `--stdout --container matroska`: render media to stdout for tools that accept
+  streamed input.
+
+## Library Usage
+
+Import the root package. The package name is `videolib`.
+
+```go
+import videolib "github.com/gldraphael/video-spec"
+```
+
+Decode and validate a spec:
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+
+	videolib "github.com/gldraphael/video-spec"
+)
+
+func main() {
+	f, err := os.Open("sample.vspec")
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+
+	spec, diags, err := videolib.Decode(f, videolib.DecodeOptions{
+		Filename: "sample.vspec",
+	})
+	if len(diags) > 0 {
+		_ = diags.WriteTo(os.Stderr)
+	}
+	if err != nil {
+		panic(err)
+	}
+
+	diags = videolib.Validate(spec, videolib.ValidateOptions{})
+	if len(diags) > 0 {
+		_ = diags.WriteTo(os.Stderr)
+	}
+	if diags.HasErrors() {
+		os.Exit(1)
+	}
+
+	fmt.Println("ok")
+}
+```
+
+Compile a spec to an FFmpeg command:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+
+	videolib "github.com/gldraphael/video-spec"
+)
+
+func main() {
+	specFile, err := os.Open("sample.vspec")
+	if err != nil {
+		panic(err)
+	}
+	defer specFile.Close()
+
+	spec, diags, err := videolib.Decode(specFile, videolib.DecodeOptions{})
+	if len(diags) > 0 {
+		_ = diags.WriteTo(os.Stderr)
+	}
+	if err != nil {
+		panic(err)
+	}
+
+	plan, diags, err := videolib.Compile(context.Background(), spec, videolib.CompileOptions{
+		OutputPath: "out.mp4",
+		Probe:      videolib.FFProbeProvider{Path: "ffprobe"},
+	})
+	if len(diags) > 0 {
+		_ = diags.WriteTo(os.Stderr)
+	}
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(videolib.ShellCommand(plan.Command))
+}
+```
+
+Run the command directly without shell parsing:
+
+```go
+err := videolib.Run(context.Background(), plan.Command, videolib.RunOptions{
+	Stdout: os.Stdout,
+	Stderr: os.Stderr,
+})
+```
+
+## Notes
+
+`videolib` stores commands as a binary path plus `[]string` arguments. This is
+safer than building one shell string because FFmpeg filter escaping and shell
+escaping are separate concerns. Use `videolib.ShellCommand` or
+`videocli compile --format shell` when you want a display string to inspect or
+copy into a terminal.
