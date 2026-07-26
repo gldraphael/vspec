@@ -1,0 +1,34 @@
+version: "1.0"
+assets:
+  - label: sintel
+    type: video
+    path: ./devassets/vid/sintel.mp4
+scenes:
+  - label: first_excerpt
+    type: video
+    asset: sintel
+    from: "00:00:05"
+    to: "00:00:17"
+  - label: second_excerpt
+    type: video
+    asset: sintel
+    from: "00:01:00"
+    to: "00:01:12"
+transitions:
+  smooth_fade:
+    type: xfade
+    duration: 2s
+    style: fade
+    applyToAudio: true
+timeline:
+  main:
+    - scene: first_excerpt
+    - transition: smooth_fade
+    - scene: second_excerpt
+output:
+  format: mp4
+  width: 1280
+  height: 720
+  frameRate: 24
+  # videoCodec: libopenh264
+  audioCodec: aac

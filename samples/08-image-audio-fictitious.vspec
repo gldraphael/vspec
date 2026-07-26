@@ -1,0 +1,49 @@
+version: "1.0"
+assets:
+  - label: title_slide
+    type: image
+    path: ./samples/assets/title-slide.png
+  - label: logo
+    type: image
+    path: ./samples/assets/logo.png
+  - label: music
+    type: audio
+    path: ./samples/assets/music.wav
+scenes:
+  - label: still
+    type: image
+    asset: title_slide
+    duration: 12s
+    effects:
+      - type: fadein
+        color: black
+        duration: 1s
+      - type: overlay
+        asset: logo
+        position: top-right
+        width: 96px
+        opacity: 0.9
+      - type: text
+        text: "Image with audio"
+        position: bottom-left
+        duration: 8s
+        size: 56
+        color: white
+audioTracks:
+  - label: bed
+    asset: music
+    start: 0s
+    duration: 12s
+    volume: 0.4
+    effects:
+      - type: fadein
+        duration: 1s
+      - type: fadeout
+        duration: 2s
+output:
+  format: mp4
+  width: 1280
+  height: 720
+  frameRate: 24
+  # videoCodec: libopenh264
+  audioCodec: aac

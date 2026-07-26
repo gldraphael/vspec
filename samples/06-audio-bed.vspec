@@ -1,0 +1,33 @@
+version: "1.0"
+assets:
+  - label: sintel
+    type: video
+    path: ./devassets/vid/sintel.mp4
+scenes:
+  - label: silent_visual_excerpt
+    type: video
+    asset: sintel
+    from: "00:00:40"
+    to: "00:01:00"
+    effects:
+      - type: volume
+        level: 0
+audioTracks:
+  - label: music_bed
+    asset: sintel
+    from: "00:02:00"
+    duration: 20s
+    start: 0s
+    volume: 0.4
+    effects:
+      - type: fadein
+        duration: 2s
+      - type: fadeout
+        duration: 2s
+output:
+  format: mp4
+  width: 1280
+  height: 720
+  frameRate: 24
+  # videoCodec: libopenh264
+  audioCodec: aac

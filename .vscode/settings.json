@@ -1,0 +1,14 @@
+{
+  "files.associations": {
+    "*.vspec": "yaml"
+  },
+
+  "yaml.schemas": {
+    "./spec/video-spec.v1.schema.yaml": [
+      "*.vspec",
+      "**/*.vspec"
+    ]
+  },
+
+  "yaml.validate": true
+}

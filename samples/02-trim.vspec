@@ -1,0 +1,18 @@
+version: "1.0"
+assets:
+  - label: sintel
+    type: video
+    path: ./devassets/vid/sintel.mp4
+scenes:
+  - label: excerpt
+    type: video
+    asset: sintel
+    from: "00:00:10"
+    to: "00:00:25"
+output:
+  format: mp4
+  width: 1280
+  height: 720
+  frameRate: 24
+  # videoCodec: libopenh264
+  audioCodec: aac

@@ -1,0 +1,33 @@
+version: "1.0"
+assets:
+  - label: sintel
+    type: video
+    path: ./devassets/vid/sintel.mp4
+scenes:
+  - label: title_card
+    type: color
+    color: black
+    duration: 3s
+    effects:
+      - type: text
+        text: "Sintel Excerpt"
+        position: center
+        duration: 3s
+        size: 64
+        color: white
+  - label: excerpt
+    type: video
+    asset: sintel
+    from: "00:00:10"
+    to: "00:00:25"
+    effects:
+      - type: fadein
+        duration: 1s
+        applyToAudio: true
+output:
+  format: mp4
+  width: 1280
+  height: 720
+  frameRate: 24
+  # videoCodec: libopenh264
+  audioCodec: aac
