@@ -1,0 +1,537 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "video-spec.v1.schema.yaml"
+title: "video-spec v1"
+description: "A descriptive YAML format for deterministic video generation."
+type: object
+additionalProperties: false
+required:
+  - version
+  - assets
+  - scenes
+properties:
+  $schema:
+    type: string
+    description: "Optional editor hint pointing at this schema file."
+  version:
+    type: string
+    const: "1.0"
+  metadata:
+    type: object
+    description: "Optional authoring metadata ignored by renderers."
+    additionalProperties: true
+  assets:
+    type: array
+    description: "Input media available to scenes, effects, and audio tracks."
+    items:
+      $ref: "#/$defs/asset"
+  scenes:
+    type: array
+    description: "Renderable timeline segments."
+    minItems: 1
+    items:
+      $ref: "#/$defs/scene"
+  transitions:
+    type: object
+    description: "Reusable named transitions referenced by explicit timelines."
+    propertyNames:
+      $ref: "#/$defs/label"
+    additionalProperties:
+      $ref: "#/$defs/transition"
+  timeline:
+    type: object
+    description: "Named ordered timelines. The main timeline is the default render target."
+    minProperties: 1
+    propertyNames:
+      $ref: "#/$defs/label"
+    additionalProperties:
+      type: array
+      minItems: 1
+      items:
+        $ref: "#/$defs/timelineItem"
+  audioTracks:
+    type: array
+    description: "Audio layers mixed over the rendered timeline."
+    items:
+      $ref: "#/$defs/audioTrack"
+  output:
+    $ref: "#/$defs/output"
+
+$defs:
+  label:
+    type: string
+    pattern: "^[A-Za-z_][A-Za-z0-9_-]*$"
+
+  color:
+    type: string
+    minLength: 1
+    description: "A CSS color name, hex color, or renderer-supported color expression."
+
+  duration:
+    type: string
+    pattern: "^([0-9]+(\\.[0-9]+)?(ms|s|m|h))+$"
+    examples:
+      - "500ms"
+      - "0.5s"
+      - "5s"
+      - "1m5s"
+
+  timecode:
+    type: string
+    pattern: "^[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?$"
+    examples:
+      - "00:00:00"
+      - "00:05:00"
+      - "01:02:03.500"
+
+  sourceTime:
+    oneOf:
+      - $ref: "#/$defs/timecode"
+      - $ref: "#/$defs/duration"
+
+  dimension:
+    oneOf:
+      - type: integer
+        minimum: 1
+      - type: string
+        pattern: "^[0-9]+(\\.[0-9]+)?(px|%)$"
+
+  coordinate:
+    oneOf:
+      - type: number
+      - type: string
+        pattern: "^-?[0-9]+(\\.[0-9]+)?(px|%)$"
+
+  asset:
+    type: object
+    additionalProperties: false
+    required:
+      - label
+      - path
+    properties:
+      label:
+        $ref: "#/$defs/label"
+      type:
+        type: string
+        enum:
+          - video
+          - audio
+          - image
+        default: video
+      path:
+        type: string
+        minLength: 1
+      metadata:
+        type: object
+        additionalProperties: true
+
+  scene:
+    oneOf:
+      - $ref: "#/$defs/videoScene"
+      - $ref: "#/$defs/imageScene"
+      - $ref: "#/$defs/colorScene"
+      - $ref: "#/$defs/transitionScene"
+
+  videoScene:
+    type: object
+    additionalProperties: false
+    required:
+      - label
+      - type
+      - asset
+    properties:
+      label:
+        $ref: "#/$defs/label"
+      type:
+        const: video
+      asset:
+        $ref: "#/$defs/label"
+      from:
+        $ref: "#/$defs/sourceTime"
+      to:
+        $ref: "#/$defs/sourceTime"
+      duration:
+        $ref: "#/$defs/duration"
+      speed:
+        type: number
+        exclusiveMinimum: 0
+        default: 1
+      effects:
+        type: array
+        items:
+          $ref: "#/$defs/effect"
+
+  imageScene:
+    type: object
+    additionalProperties: false
+    required:
+      - label
+      - type
+      - asset
+      - duration
+    properties:
+      label:
+        $ref: "#/$defs/label"
+      type:
+        const: image
+      asset:
+        $ref: "#/$defs/label"
+      duration:
+        $ref: "#/$defs/duration"
+      effects:
+        type: array
+        items:
+          $ref: "#/$defs/effect"
+
+  colorScene:
+    type: object
+    additionalProperties: false
+    required:
+      - label
+      - type
+      - color
+      - duration
+    properties:
+      label:
+        $ref: "#/$defs/label"
+      type:
+        const: color
+      color:
+        $ref: "#/$defs/color"
+      duration:
+        $ref: "#/$defs/duration"
+      effects:
+        type: array
+        items:
+          $ref: "#/$defs/effect"
+
+  transitionScene:
+    type: object
+    additionalProperties: false
+    required:
+      - label
+      - type
+    anyOf:
+      - required:
+          - transition
+      - required:
+          - effects
+    properties:
+      label:
+        $ref: "#/$defs/label"
+      type:
+        const: transition
+      transition:
+        $ref: "#/$defs/label"
+      effects:
+        type: array
+        minItems: 1
+        items:
+          $ref: "#/$defs/transition"
+
+  transition:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - duration
+    properties:
+      type:
+        type: string
+        enum:
+          - xfade
+      duration:
+        $ref: "#/$defs/duration"
+      style:
+        type: string
+        enum:
+          - fade
+          - wipeleft
+          - wiperight
+          - wipeup
+          - wipedown
+          - slideleft
+          - slideright
+          - circleopen
+          - circleclose
+        default: fade
+      applyToAudio:
+        type: boolean
+        default: true
+
+  effect:
+    oneOf:
+      - $ref: "#/$defs/fadeInEffect"
+      - $ref: "#/$defs/fadeOutEffect"
+      - $ref: "#/$defs/crossFadeInEffect"
+      - $ref: "#/$defs/crossFadeOutEffect"
+      - $ref: "#/$defs/volumeEffect"
+      - $ref: "#/$defs/overlayEffect"
+      - $ref: "#/$defs/textEffect"
+
+  fadeInEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - duration
+    properties:
+      type:
+        const: fadein
+      duration:
+        $ref: "#/$defs/duration"
+      color:
+        $ref: "#/$defs/color"
+        default: black
+      applyToAudio:
+        type: boolean
+        default: false
+
+  fadeOutEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - duration
+    properties:
+      type:
+        const: fadeout
+      duration:
+        $ref: "#/$defs/duration"
+      color:
+        $ref: "#/$defs/color"
+        default: black
+      applyToAudio:
+        type: boolean
+        default: false
+
+  crossFadeInEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - duration
+    properties:
+      type:
+        const: crossfadein
+      duration:
+        $ref: "#/$defs/duration"
+      applyToAudio:
+        type: boolean
+        default: true
+
+  crossFadeOutEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - duration
+    properties:
+      type:
+        const: crossfadeout
+      duration:
+        $ref: "#/$defs/duration"
+      applyToAudio:
+        type: boolean
+        default: true
+
+  volumeEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - level
+    properties:
+      type:
+        const: volume
+      level:
+        type: number
+        minimum: 0
+      start:
+        $ref: "#/$defs/duration"
+      duration:
+        $ref: "#/$defs/duration"
+      curve:
+        type: string
+        enum:
+          - instant
+          - linear
+        default: instant
+
+  overlayEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - asset
+    properties:
+      type:
+        const: overlay
+      asset:
+        $ref: "#/$defs/label"
+      position:
+        $ref: "#/$defs/position"
+        default: top-right
+      start:
+        $ref: "#/$defs/duration"
+      duration:
+        $ref: "#/$defs/duration"
+      width:
+        $ref: "#/$defs/dimension"
+      height:
+        $ref: "#/$defs/dimension"
+      opacity:
+        type: number
+        minimum: 0
+        maximum: 1
+        default: 1
+      layer:
+        type: integer
+        default: 0
+
+  textEffect:
+    type: object
+    additionalProperties: false
+    required:
+      - type
+      - text
+    properties:
+      type:
+        const: text
+      text:
+        type: string
+        minLength: 1
+      position:
+        $ref: "#/$defs/position"
+        default: bottom-left
+      start:
+        $ref: "#/$defs/duration"
+      duration:
+        $ref: "#/$defs/duration"
+      font:
+        type: string
+      size:
+        type: integer
+        minimum: 1
+        default: 48
+      color:
+        $ref: "#/$defs/color"
+        default: white
+      backgroundColor:
+        $ref: "#/$defs/color"
+      opacity:
+        type: number
+        minimum: 0
+        maximum: 1
+        default: 1
+      layer:
+        type: integer
+        default: 0
+
+  position:
+    oneOf:
+      - type: string
+        enum:
+          - center
+          - top-left
+          - top-right
+          - bottom-left
+          - bottom-right
+      - type: object
+        additionalProperties: false
+        required:
+          - x
+          - y
+        properties:
+          x:
+            $ref: "#/$defs/coordinate"
+          y:
+            $ref: "#/$defs/coordinate"
+          anchor:
+            type: string
+            enum:
+              - center
+              - top-left
+              - top-right
+              - bottom-left
+              - bottom-right
+            default: top-left
+
+  timelineItem:
+    oneOf:
+      - type: object
+        additionalProperties: false
+        required:
+          - scene
+        properties:
+          scene:
+            $ref: "#/$defs/label"
+      - type: object
+        additionalProperties: false
+        required:
+          - transition
+        properties:
+          transition:
+            $ref: "#/$defs/label"
+
+  audioTrack:
+    type: object
+    additionalProperties: false
+    required:
+      - asset
+    properties:
+      label:
+        $ref: "#/$defs/label"
+      asset:
+        $ref: "#/$defs/label"
+      from:
+        $ref: "#/$defs/sourceTime"
+      to:
+        $ref: "#/$defs/sourceTime"
+      start:
+        $ref: "#/$defs/duration"
+        default: "0s"
+      duration:
+        $ref: "#/$defs/duration"
+      volume:
+        type: number
+        minimum: 0
+        default: 1
+      effects:
+        type: array
+        items:
+          oneOf:
+            - $ref: "#/$defs/fadeInEffect"
+            - $ref: "#/$defs/fadeOutEffect"
+            - $ref: "#/$defs/volumeEffect"
+
+  output:
+    type: object
+    additionalProperties: false
+    properties:
+      format:
+        type: string
+        enum:
+          - mp4
+          - mov
+          - webm
+          - mkv
+        default: mp4
+      width:
+        type: integer
+        minimum: 1
+      height:
+        type: integer
+        minimum: 1
+      frameRate:
+        type: number
+        exclusiveMinimum: 0
+      backgroundColor:
+        $ref: "#/$defs/color"
+        default: black
+      videoCodec:
+        type: string
+      audioCodec:
+        type: string
+      sampleRate:
+        type: integer
+        minimum: 1
